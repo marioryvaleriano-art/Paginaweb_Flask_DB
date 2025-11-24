@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista de Contactos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3b82f6',
+                        secondary: '#8b5cf6'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-gray-100 min-h-screen p-6">
+    <div class="max-w-6xl mx-auto">
+
+        <!-- HEADER -->
+        <div class="bg-white shadow-md rounded-3xl p-6 mb-8">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+
+                <div>
+                    <h1 class="text-4xl font-extrabold text-gray-800">
+                        Lista de Contactos
+                    </h1>
+                    <p class="text-gray-600">
+                        Registros:
+                        <span class="font-bold text-primary">{{ contactos|length }}</span>
+                    </p>
+                </div>
+
+                <a href="{{ url_for('index') }}"
+                   class="bg-primary hover:bg-blue-700 text-white px-6 py-3 rounded-2xl transition shadow-md">
+                    ← Volver al formulario
+                </a>
+            </div>
+        </div>
+
+        <!-- TARJETA PRINCIPAL -->
+        <div class="bg-white rounded-3xl shadow-lg p-4">
+
+            {% if contactos %}
+
+            <!-- PC TABLE -->
+            <div class="hidden md:block overflow-x-auto">
+                <table class="w-full rounded-3xl overflow-hidden">
+                    <thead>
+                        <tr class="bg-primary text-white">
+                            <th class="px-6 py-3 text-left">ID</th>
+                            <th class="px-6 py-3 text-left">Nombre</th>
+                            <th class="px-6 py-3 text-left">Correo</th>
+                            <th class="px-6 py-3 text-left">Teléfono</th>
+                            <th class="px-6 py-3 text-left">Fecha</th>
+                        </tr>
+                    </thead>
+
+                    <tbody class="divide-y divide-gray-200">
+                        {% for c in contactos %}
+                        <tr class="hover:bg-gray-100 transition">
+                            <td class="px-6 py-4">{{ c.id }}</td>
+
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-full bg-gradient-to-r from-primary to-secondary text-white flex items-center justify-center font-bold">
+                                        {{ c.nombre[0].upper() }}
+                                    </div>
+                                    {{ c.nombre }}
+                                </div>
+                            </td>
+
+                            <td class="px-6 py-4">{{ c.email }}</td>
+
+                            <td class="px-6 py-4">
+                                {{ c.telefono or 'No proporcionado' }}
+                            </td>
+
+                            <td class="px-6 py-4">
+                                {{ c.fecha_registro.strftime('%d/%m/%Y %H:%M') }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- MOBILE CARD LIST -->
+            <div class="md:hidden space-y-4">
+                {% for c in contactos %}
+                <div class="bg-gray-50 rounded-2xl p-4 shadow-sm border hover:shadow-md transition">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="w-12 h-12 rounded-full bg-gradient-to-r from-primary to-secondary text-white flex items-center justify-center text-lg font-bold">
+                            {{ c.nombre[0].upper() }}
+                        </div>
+                        <div>
+                            <p class="text-lg font-semibold text-gray-800">{{ c.nombre }}</p>
+                            <p class="text-gray-500 text-sm">ID: {{ c.id }}</p>
+                        </div>
+                    </div>
+
+                    <p class="text-sm"><span class="font-semibold">Correo:</span> {{ c.email }}</p>
+                    <p class="text-sm"><span class="font-semibold">Teléfono:</span> {{ c.telefono or 'No proporcionado' }}</p>
+                    <p class="text-sm"><span class="font-semibold">Fecha:</span> {{ c.fecha_registro.strftime('%d/%m/%Y %H:%M') }}</p>
+                </div>
+                {% endfor %}
+            </div>
+
+            {% else %}
+
+            <!-- VACÍO -->
+            <div class="text-center p-12">
+                <svg class="h-20 w-20 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor">
+                    <path stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293H9.414a1 1 0 01-.707-.293L6.293 13.293A1 1 0 005.586 13H4"></path>
+                </svg>
+                <h2 class="text-xl font-bold text-gray-600">No hay contactos registrados</h2>
+                <p class="text-gray-500">Agrega el primero usando el formulario.</p>
+            </div>
+
+            {% endif %}
+        </div>
+
+    </div>
+
+    <script src="{{ url_for('static', filename='js/form.js') }}"></script>
+</body>
+</html>
